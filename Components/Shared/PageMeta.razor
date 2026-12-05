@@ -23,6 +23,19 @@
     <meta name="twitter:title" content="@GetFullTitle()">
     <meta name="twitter:description" content="@GetDescription()">
     <meta name="twitter:image" content="@GetAbsoluteImageUrl()">
+
+    <!-- Machine-readable copies for LLMs and agents -->
+    <link rel="alternate" type="text/plain" title="Guide for LLMs and agents" href="@GetAbsoluteUrl("/llms.txt")">
+    @if (!string.IsNullOrEmpty(MarkdownUrl))
+    {
+        <link rel="alternate" type="text/markdown" title="This recipe as Markdown" href="@GetAbsoluteUrl(MarkdownUrl)">
+    }
+    @if (!string.IsNullOrEmpty(StructuredData))
+    {
+        @* Razor won't emit a literal script tag from a component; the JSON is
+           already encoded so it cannot close the tag early. *@
+        @((MarkupString)$"<script type=\"application/ld+json\">{StructuredData}</script>")
+    }
 </HeadContent>
 
 @code {
@@ -32,6 +45,8 @@
     [Parameter] public string Type { get; set; } = "website";
     [Parameter] public string TwitterCard { get; set; } = "summary_large_image";
     [Parameter] public bool NoIndex { get; set; } = false;
+    [Parameter] public string? StructuredData { get; set; }
+    [Parameter] public string? MarkdownUrl { get; set; }
 
     private string SiteTitle = "Everett's Recipe Notebook";
     private string DefaultDescription = "Discover delicious recipes for every occasion at Everett Eats. From appetizers to desserts, find your next favorite dish.";
@@ -54,11 +69,15 @@
 
     private string GetAbsoluteImageUrl()
     {
-        var image = ImageUrl ?? DefaultImage;
-        if (image.StartsWith("http"))
+        return GetAbsoluteUrl(ImageUrl ?? DefaultImage);
+    }
+
+    private string GetAbsoluteUrl(string path)
+    {
+        if (path.StartsWith("http"))
         {
-            return image;
+            return path;
         }
-        return $"{Navigation.BaseUri.TrimEnd('/')}{image}";
+        return $"{Navigation.BaseUri.TrimEnd('/')}{path}";
     }
 }

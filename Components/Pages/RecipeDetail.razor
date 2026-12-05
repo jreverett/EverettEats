@@ -12,7 +12,9 @@
         Title="@recipe.Title"
         Description="@GetRecipeDescription()"
         ImageUrl="@recipe.ImageUrl"
-        Type="article" />
+        Type="article"
+        MarkdownUrl="@($"/recipe/{recipe.Slug}.md")"
+        StructuredData="@RecipeExport.ToJsonLd(recipe, Navigation.BaseUri)" />
 
     <div class="recipe-detail-page">
         <button @onclick="GoBack" class="back-button">
