@@ -165,21 +165,6 @@ else
     private string stickyNote = "";
     private PersistingComponentStateSubscription persistingSubscription;
 
-    private static readonly string[] StickyNotes =
-    [
-        "Don't forget to check the pantry first!",
-        "Taste as you go. Recipes are a guide, not a law!",
-        "When in doubt, add butter!",
-        "Your oven lies. Trust the skewer!",
-        "Weigh it, don't cup it. Baking is chemistry!",
-        "Room-temp butter is non-negotiable!",
-        "Don't open the oven door. I mean it!",
-        "Cold butter makes flaky pastry. Every time!",
-        "Chocolate is a food group!",
-        "Sea salt on chocolate? Non-negotiable!",
-        "Underbaked brownies beat overbaked brownies. Always!",
-        "Chill the dough. Patience is an ingredient!",
-    ];
 
     protected override async Task OnInitializedAsync()
     {
@@ -208,7 +193,7 @@ else
 
         if (!ApplicationState.TryTakeFromJson<string>("stickyNote", out var restored) || string.IsNullOrEmpty(restored))
         {
-            stickyNote = StickyNotes[Random.Shared.Next(StickyNotes.Length)];
+            stickyNote = recipe != null ? StickyNotes.Pick(recipe, Random.Shared) : "";
         }
         else
         {
