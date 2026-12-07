@@ -52,6 +52,10 @@ builder.Services.AddScoped<HttpClient>(sp =>
 
 builder.Services.AddScoped<IRecipeService, RecipeService>();
 
+// Public https:// address for links the site writes about itself (behind Cloudflare
+// the app itself only sees http://).
+builder.Services.AddSingleton<SiteUrl>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

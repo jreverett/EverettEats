@@ -4,6 +4,7 @@
 @implements IDisposable
 @inject IRecipeService RecipeService
 @inject NavigationManager Navigation
+@inject SiteUrl SiteUrl
 @inject PersistentComponentState ApplicationState
 
 @if (recipe != null)
@@ -14,7 +15,7 @@
         ImageUrl="@recipe.ImageUrl"
         Type="article"
         MarkdownUrl="@($"/recipe/{recipe.Slug}.md")"
-        StructuredData="@RecipeExport.ToJsonLd(recipe, Navigation.BaseUri)" />
+        StructuredData="@RecipeExport.ToJsonLd(recipe, SiteUrl.BaseFor(Navigation.BaseUri))" />
 
     <div class="recipe-detail-page">
         <button @onclick="GoBack" class="back-button">
