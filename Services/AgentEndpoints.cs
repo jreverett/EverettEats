@@ -1,5 +1,6 @@
 using EverettEats.Models;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Net.Http.Headers;
 
 namespace EverettEats.Services
 {
@@ -63,6 +64,73 @@ namespace EverettEats.Services
                 Results.Text(RecipeExport.ToRobotsTxt(BaseUrl(context)), TextContentType));
 
             return endpoints;
+        }
+
+        // Serves Markdown in place of HTML for the home page, the recipe list and
+        // each recipe page when the request asks for it (see MarkdownNegotiation).
+        // Every one of those responses says "Vary: Accept" so a cache never hands
+        // the Markdown to a browser, and HTML recipe pages point to their Markdown
+        // twin in a Link header.
+        public static IApplicationBuilder UseMarkdownForAgents(this IApplicationBuilder app)
+        {
+            return app.Use(async (context, next) =>
+            {
+                var request = context.Request;
+                if (!HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method))
+                {
+                    await next();
+                    return;
+                }
+
+                var (kind, slug) = MarkdownNegotiation.MatchPage(request.Path);
+                if (kind == MarkdownNegotiation.PageKind.None)
+                {
+                    await next();
+                    return;
+                }
+
+                var baseUrl = BaseUrl(context);
+                context.Response.Headers.Append(HeaderNames.Vary, HeaderNames.Accept);
+
+                string? markdown = null;
+                string alternate;
+                if (kind == MarkdownNegotiation.PageKind.Recipe)
+                {
+                    var recipe = await CreateRecipeService(context).GetRecipeBySlugAsync(slug!);
+                    if (recipe is null)
+                    {
+                        await next();
+                        return;
+                    }
+
+                    alternate = RecipeExport.MarkdownUrl(recipe, baseUrl);
+                    if (MarkdownNegotiation.PrefersMarkdown(request.Headers.Accept))
+                    {
+                        markdown = RecipeExport.ToMarkdown(recipe, baseUrl);
+                    }
+                }
+                else
+                {
+                    alternate = $"{baseUrl}/llms.txt";
+                    if (MarkdownNegotiation.PrefersMarkdown(request.Headers.Accept))
+                    {
+                        markdown = RecipeExport.ToLlmsTxt(await LoadRecipesAsync(context), baseUrl);
+                    }
+                }
+
+                if (markdown is null)
+                {
+                    context.Response.Headers.Append(HeaderNames.Link, $"<{alternate}>; rel=\"alternate\"; type=\"text/markdown\"");
+                    await next();
+                    return;
+                }
+
+                context.Response.ContentType = MarkdownContentType;
+                if (HttpMethods.IsGet(request.Method))
+                {
+                    await context.Response.WriteAsync(markdown);
+                }
+            });
         }
 
         public static string BaseUrl(HttpContext context)

@@ -29,6 +29,9 @@ builder.Services.AddServerSideBlazor();
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
+
+    // Markdown is served to AI agents and isn't in the default list.
+    options.MimeTypes = Microsoft.AspNetCore.ResponseCompression.ResponseCompressionDefaults.MimeTypes.Append("text/markdown");
 });
 
 // Register memory cache
@@ -67,6 +70,9 @@ app.UseRouting();
 
 // Enable response compression
 app.UseResponseCompression();
+
+// Answer agents that ask for Markdown (Accept: text/markdown) with Markdown.
+app.UseMarkdownForAgents();
 
 // llms.txt, Markdown and JSON views of the recipes for LLMs, agents and crawlers.
 app.MapAgentEndpoints();
