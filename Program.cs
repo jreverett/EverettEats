@@ -68,6 +68,9 @@ app.UseRouting();
 // Enable response compression
 app.UseResponseCompression();
 
+// llms.txt, Markdown and JSON views of the recipes for LLMs, agents and crawlers.
+app.MapAgentEndpoints();
+
 app.MapBlazorHub();
 app.MapFallbackToPage("/_Host");
 
