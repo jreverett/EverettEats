@@ -842,6 +842,28 @@ body {
     margin-bottom: 1rem;
 }
 
+/* Small pencilled links to the machine-readable copies, for AI agents */
+.recipe-alt-formats,
+.agent-note {
+    font-size: 0.85rem;
+    color: var(--ink-blue);
+    opacity: 0.75;
+}
+
+.recipe-alt-formats {
+    margin-top: 1.5rem;
+}
+
+.agent-note {
+    text-align: center;
+    margin: 2.5rem 0 0.5rem;
+}
+
+.recipe-alt-formats a,
+.agent-note a {
+    color: inherit;
+}
+
 /* Titles with characters the handwritten font lacks (e.g. Vietnamese) */
 .recipe-title.font-handwritten-fallback,
 .recipe-name.font-handwritten-fallback {
@@ -1336,6 +1358,8 @@ body {
 @media print {
     .notebook-header,
     .notebook-footer,
+    .agent-note,
+    .recipe-alt-formats,
     .back-button,
     .coffee-ring {
         display: none;

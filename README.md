@@ -29,4 +29,8 @@ Every recipe is also served in machine-readable formats, generated from `wwwroot
 | `/api/recipes`, `/api/recipes/{slug}` | Recipes as JSON, with category and difficulty as words and absolute URLs |
 | `/sitemap.xml`, `/robots.txt` | For crawlers |
 
-Each recipe page also carries schema.org `Recipe` JSON-LD. To have an agent read your recipes, point it at `https://<your-site>/llms.txt`.
+Each recipe page also carries schema.org `Recipe` JSON-LD, and every page links to these formats in a small note at the bottom. To have an agent read your recipes, point it at `https://<your-site>/llms.txt`.
+
+**Markdown on request.** The home page, `/recipes` and `/recipe/{slug}` return Markdown instead of HTML when the request's `Accept` header prefers `text/markdown`, as Claude Code, OpenCode and Copilot CLI send. Browsers never ask for it, so people always get the normal page.
+
+**WebMCP.** In browsers that support [WebMCP](https://developer.chrome.com/docs/ai/webmcp), `wwwroot/js/webmcp.js` gives browser-based agents three read-only tools: `list_recipes`, `search_recipes` and `get_recipe`. Chrome currently enables WebMCP through an origin trial: register the site's domain at the [WebMCP origin trial](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241) and put the token in `WebMcp:OriginTrialToken` (appsettings or the `WebMcp__OriginTrialToken` environment variable). Without a token the tools still work for anyone with `chrome://flags/#enable-webmcp-testing` turned on.

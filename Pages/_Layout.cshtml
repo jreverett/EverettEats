@@ -1,6 +1,10 @@
 @using Microsoft.AspNetCore.Components.Web
 @namespace EverettEats.Pages
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var webMcpOriginTrialToken = Configuration["WebMcp:OriginTrialToken"];
+}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -32,6 +36,12 @@
     <meta name="author" content="Everett Eats">
     <meta name="theme-color" content="#2d5016">
 
+    @if (!string.IsNullOrWhiteSpace(webMcpOriginTrialToken))
+    {
+        <!-- Enables WebMCP for visitors in Chrome's origin trial; the token is tied to this site's domain -->
+        <meta http-equiv="origin-trial" content="@webMcpOriginTrialToken">
+    }
+
     <!-- OG and Twitter meta tags are emitted by the PageMeta component per page -->
 
     <component type="typeof(HeadOutlet)" render-mode="ServerPrerendered" />
@@ -42,5 +52,6 @@
     <persist-component-state />
     <script src="_framework/blazor.server.js"></script>
     <script src="~/js/kitchen.js" asp-append-version="true"></script>
+    <script src="~/js/webmcp.js" asp-append-version="true"></script>
 </body>
 </html>
