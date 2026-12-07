@@ -41,6 +41,22 @@ public class SiteUrlTests
         Assert.Equal("https://everetteats.co.uk", settings.RootElement.GetProperty("SiteUrl").GetString());
     }
 
+    [Fact]
+    public void ProductionSettings_WebMcpOriginTrialTokenMatchesTheSite()
+    {
+        var settings = JsonDocument.Parse(File.ReadAllText(RepoFile("appsettings.json"))).RootElement;
+        var token = settings.GetProperty("WebMcp").GetProperty("OriginTrialToken").GetString()!;
+
+        // A token is a version byte, a 64-byte signature, a 4-byte length, then JSON.
+        var bytes = Convert.FromBase64String(token);
+        var payload = JsonDocument.Parse(bytes.AsMemory(69)).RootElement;
+
+        Assert.Equal("WebMCP", payload.GetProperty("feature").GetString());
+        Assert.Equal(
+            $"{settings.GetProperty("SiteUrl").GetString()}:443",
+            payload.GetProperty("origin").GetString());
+    }
+
     private static string RepoFile(string name)
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
