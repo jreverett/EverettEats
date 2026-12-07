@@ -1,4 +1,5 @@
 @inject NavigationManager Navigation
+@inject SiteUrl SiteUrl
 
 <HeadContent>
     <title>@GetFullTitle()</title>
@@ -64,7 +65,7 @@
 
     private string GetCurrentUrl()
     {
-        return Navigation.Uri;
+        return SiteUrl.Rewrite(Navigation.Uri, Navigation.BaseUri);
     }
 
     private string GetAbsoluteImageUrl()
@@ -78,6 +79,6 @@
         {
             return path;
         }
-        return $"{Navigation.BaseUri.TrimEnd('/')}{path}";
+        return $"{SiteUrl.BaseFor(Navigation.BaseUri)}{path}";
     }
 }

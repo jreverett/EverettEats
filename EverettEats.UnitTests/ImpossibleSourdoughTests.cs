@@ -1,6 +1,7 @@
 using System.Text;
 using Bunit;
 using EverettEats.Components.Pages;
+using EverettEats.Services;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
@@ -12,7 +13,7 @@ public class ImpossibleSourdoughTests
     [Fact]
     public async Task Open_StreamsContentLargerThanOneSignalRMessage()
     {
-        using var context = new TestContext();
+        using var context = CreateContext();
         var text = new string('a', 80 * 1024) + " 🥖";
         using var data = new MemoryStream(Encoding.UTF8.GetBytes($"<p>{text}</p>"));
         var reference = new Mock<IJSStreamReference>();
@@ -38,7 +39,7 @@ public class ImpossibleSourdoughTests
     [Fact]
     public async Task Open_RejectsOversizedStreamAndReenablesRetry()
     {
-        using var context = new TestContext();
+        using var context = CreateContext();
         var reference = new Mock<IJSStreamReference>();
         reference.Setup(r => r.OpenReadStreamAsync(128 * 1024, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new IOException("The stream exceeds the allowed size."));
@@ -56,7 +57,7 @@ public class ImpossibleSourdoughTests
     [Fact]
     public async Task Open_WrongPhraseLeavesDraftClosedAndAllowsRetry()
     {
-        using var context = new TestContext();
+        using var context = CreateContext();
         var js = new Mock<IJSRuntime>();
 #pragma warning disable BL0016 // Moq setup expressions do not execute JavaScript.
         js.Setup(r => r.InvokeAsync<IJSStreamReference>(
@@ -71,6 +72,14 @@ public class ImpossibleSourdoughTests
         Assert.Empty(page.Find(".draft-output").TextContent.Trim());
         Assert.NotEmpty(page.FindAll(".draft-gate"));
         Assert.False(page.Find(".draft-open-button").HasAttribute("disabled"));
+    }
+
+    // Pages render PageMeta, which needs the site's public address.
+    private static TestContext CreateContext()
+    {
+        var context = new TestContext();
+        context.Services.AddSingleton(new SiteUrl((string?)null));
+        return context;
     }
 
     private static Mock<IJSRuntime> RegisterJs(TestContext context, IJSStreamReference reference)

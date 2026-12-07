@@ -133,7 +133,12 @@ namespace EverettEats.Services
             });
         }
 
-        public static string BaseUrl(HttpContext context)
+        // The public address for links (see SiteUrl), e.g. https://everetteats.co.uk.
+        public static string BaseUrl(HttpContext context) =>
+            context.RequestServices.GetRequiredService<SiteUrl>().BaseFor(RequestBaseUrl(context));
+
+        // The address this request actually arrived on, e.g. http://localhost:5259.
+        public static string RequestBaseUrl(HttpContext context)
         {
             var request = context.Request;
             return $"{request.Scheme}://{request.Host}{request.PathBase}";
@@ -149,7 +154,7 @@ namespace EverettEats.Services
         {
             var services = context.RequestServices;
             var client = services.GetRequiredService<IHttpClientFactory>().CreateClient();
-            client.BaseAddress = new Uri($"{BaseUrl(context)}/");
+            client.BaseAddress = new Uri($"{RequestBaseUrl(context)}/");
             return new RecipeService(
                 client,
                 services.GetRequiredService<IMemoryCache>(),
