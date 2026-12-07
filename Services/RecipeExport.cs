@@ -241,6 +241,9 @@ namespace EverettEats.Services
             md.Append("- One recipe as Markdown: ").Append(root).AppendLine("/recipe/{slug}.md");
             md.Append("- One recipe as a web page (includes schema.org Recipe JSON-LD): ").Append(root).AppendLine("/recipe/{slug}");
             md.AppendLine();
+            md.AppendLine("Requesting any of the web pages above (or the home page) with an Accept header that prefers text/markdown returns Markdown instead of HTML.");
+            md.AppendLine("In browsers that support WebMCP, every page also registers read-only tools: list_recipes, search_recipes and get_recipe.");
+            md.AppendLine();
             md.AppendLine("Times are written as the cook would say them (e.g. \"25-30 minutes\"); the JSON-LD on each web page also gives ISO 8601 durations.");
 
             foreach (var group in recipes.GroupBy(r => r.Category).OrderBy(g => g.Key))

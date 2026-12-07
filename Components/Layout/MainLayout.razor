@@ -40,6 +40,15 @@
         <div class="page-lines"></div>
         <div class="page-content">
             @Body
+
+            @* Plain links (target=_blank) so Blazor's router doesn't try to handle
+               these as pages. Fetch tools that turn the page into text keep them. *@
+            <p class="agent-note">
+                For AI agents: every recipe as
+                <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>,
+                <a href="/llms-full.txt" target="_blank" rel="noopener">Markdown</a> or
+                <a href="/api/recipes" target="_blank" rel="noopener">JSON</a>.
+            </p>
         </div>
     </main>
 </div>
